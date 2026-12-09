@@ -6,7 +6,9 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
 from app.core.config import get_settings
+from app.core.exceptions import AppError
 from app.middlewares.logging import RequestLoggingMiddleware
+from app.routers import auth
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -28,6 +30,11 @@ app.add_middleware(
 )
 
 
+@app.exception_handler(AppError)
+async def app_error_handler(_: Request, exc: AppError):
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=exc.headers)
+
+
 @app.exception_handler(IntegrityError)
 async def integrity_error_handler(_: Request, exc: IntegrityError):
     return JSONResponse(status_code=409, content={"detail": "Conflicto con datos existentes o referencias inválidas."})
@@ -36,4 +43,7 @@ async def integrity_error_handler(_: Request, exc: IntegrityError):
 @app.get("/health", tags=["Sistema"])
 def health():
     return {"status": "ok"}
+
+
+app.include_router(auth.router)
 
