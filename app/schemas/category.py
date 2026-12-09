@@ -1,4 +1,4 @@
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from app.schemas.common import InputSchema, OutputSchema
 
@@ -13,6 +13,14 @@ class CategoryUpdate(InputSchema):
 
     name: str | None = Field(default=None, min_length=2, max_length=50)
     description: str | None = Field(default=None, max_length=500)
+
+    @field_validator("name")
+    @classmethod
+    def name_not_null(cls, value: str | None) -> str:
+        # Se puede omitir, pero no mandar null: la columna es obligatoria.
+        if value is None:
+            raise ValueError("El nombre no puede ser nulo.")
+        return value
 
 
 class CategoryOut(OutputSchema):

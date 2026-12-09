@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from app.core.config import get_settings
 from app.core.exceptions import AppError
 from app.middlewares.logging import RequestLoggingMiddleware
-from app.routers import auth
+from app.routers import auth, categories
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -46,4 +46,5 @@ def health():
 
 
 app.include_router(auth.router)
+app.include_router(categories.router)
 
