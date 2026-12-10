@@ -19,7 +19,7 @@ from app.core.security import create_access_token, hash_password
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
-from app.models import Category, User, UserRole
+from app.models import Category, Ticket, User, UserRole
 
 TEST_DATABASE_URL = os.getenv(
     "TEST_DATABASE_URL",
@@ -101,6 +101,25 @@ def category(db: Session) -> Category:
     db.add(category)
     db.flush()
     return category
+
+
+@pytest.fixture
+def make_ticket(db: Session, category: Category):
+    """Fábrica de tickets: make_ticket(autor, status=..., priority=..., title=...)."""
+
+    def _make(author: User, **overrides) -> Ticket:
+        values = {
+            "title": "La impresora no imprime",
+            "description": "Sale una hoja en blanco cada vez que imprimo.",
+            "category_id": category.id,
+            "created_by": author.id,
+        }
+        ticket = Ticket(**(values | overrides))
+        db.add(ticket)
+        db.flush()
+        return ticket
+
+    return _make
 
 
 def auth_headers(user: User) -> dict[str, str]:
