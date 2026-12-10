@@ -4,8 +4,12 @@ API REST de un sistema de **tickets de soporte TI**: los usuarios levantan incid
 
 Proyecto de la prueba técnica de Turing-IA (wireframe B). El frontend que consume esta API está en [turing-tickets-frontend](https://github.com/80chucho08/turing-tickets-frontend).
 
+- **Sitio en producción:** https://turing-tickets-frontend.vercel.app
+- **API en producción:** https://turing-tickets-api.onrender.com · [Swagger](https://turing-tickets-api.onrender.com/docs)
 - **Swagger (local):** http://localhost:8000/docs
 - **Colección de Postman:** [`postman/`](postman/)
+
+> La API está en el plan gratuito de Render: si lleva un rato sin uso, la primera petición tarda unos 50 segundos mientras se despierta.
 
 ## Funcionalidades
 
@@ -197,6 +201,22 @@ router  →  service  →  model
 - **Middlewares:** CORS y un middleware propio que registra método, ruta, código y tiempo de cada request.
 - **Seguridad:** el login responde lo mismo si falla el email o la contraseña, para no revelar qué cuentas existen; el registro público siempre asigna rol `user`.
 - **Migraciones:** Alembic, con nombres de constraints consistentes para que los cambios de esquema sean predecibles.
+
+## Deploy
+
+| Pieza | Servicio |
+| --- | --- |
+| Base de datos | [Neon](https://neon.tech) (PostgreSQL 16, AWS us-east-1) |
+| API | [Render](https://render.com) Web Service (Python 3.13, región Virginia) |
+
+Configuración del Web Service en Render:
+
+- **Build Command:** `pip install -r requirements.txt`
+- **Start Command:** `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT` (aplica migraciones pendientes en cada deploy)
+- **Health Check Path:** `/health`
+- **Variables:** `DATABASE_URL` (la cadena de Neon tal cual, la app le agrega el driver `psycopg`), `JWT_SECRET` y `CORS_ORIGINS` con la URL del frontend.
+
+El seed se cargó una vez desde local apuntando `DATABASE_URL` a Neon.
 
 ## Tests
 
