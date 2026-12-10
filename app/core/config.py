@@ -1,6 +1,10 @@
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Prefijos que dan los proveedores (Neon, Render, Heroku) y que SQLAlchemy no asocia con psycopg 3.
+_PLAIN_POSTGRES_PREFIXES = ("postgres://", "postgresql://")
 
 
 class Settings(BaseSettings):
@@ -12,6 +16,15 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     cors_origins: list[str] = ["http://localhost:5173"]
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg_driver(cls, value: str) -> str:
+        """Acepta la URL tal como la copia el proveedor (postgresql://...) y le pone el driver psycopg."""
+        for prefix in _PLAIN_POSTGRES_PREFIXES:
+            if value.startswith(prefix):
+                return "postgresql+psycopg://" + value.removeprefix(prefix)
+        return value
 
 
 @lru_cache

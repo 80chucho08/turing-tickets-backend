@@ -18,7 +18,8 @@ import app.models  # noqa: F401  (registers all models in Base.metadata)
 from app.core.config import get_settings
 from app.db.base import Base
 
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+# Alembic lee las opciones con configparser: un "%" en la contraseña se escapa como "%%".
+config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))
 target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,
